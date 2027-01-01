@@ -1,1 +1,359 @@
 <index class="html"></index>
+!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100b1c">
+  <meta name="description" content="BS Control - Gaming Training Assistant">
+  <link rel="manifest" href="manifest.json">
+  <title>BS CONTROL</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #100b1c;
+      color: #f5eaff;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 22px;
+      text-align: center;
+      background: #211032;
+      border-bottom: 1px solid #873de2;
+    }
+
+    h1 {
+      color: #c084fc;
+      letter-spacing: 3px;
+      margin: 0;
+    }
+
+    .subtitle {
+      color: #a78bbd;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    main {
+      max-width: 480px;
+      margin: auto;
+      padding: 18px;
+      padding-bottom: 100px;
+    }
+
+    .card {
+      background: #211a30;
+      border: 1px solid #513276;
+      border-radius: 15px;
+      padding: 17px;
+      margin-bottom: 15px;
+    }
+
+    h2 {
+      color: #c084fc;
+      font-size: 17px;
+      margin-top: 0;
+    }
+
+    .toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 15px 0;
+    }
+
+    input[type="checkbox"] {
+      width: 21px;
+      height: 21px;
+      accent-color: #a855f7;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #a855f7;
+    }
+
+    select, button {
+      width: 100%;
+      border: 0;
+      border-radius: 9px;
+      padding: 13px;
+      font-size: 14px;
+    }
+
+    select {
+      background: #352348;
+      color: white;
+      margin: 10px 0;
+    }
+
+    button {
+      background: #9333ea;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    button:active { background: #7e22ce; }
+
+    .result {
+      background: #30213e;
+      color: #e9d5ff;
+      padding: 13px;
+      border-radius: 9px;
+      white-space: pre-line;
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      text-align: center;
+    }
+
+    .number {
+      color: #c084fc;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .label {
+      color: #b6a4c9;
+      font-size: 11px;
+    }
+
+    /* Floating panel inside this app */
+    #bubble {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: #9333ea;
+      box-shadow: 0 0 22px #9333ea;
+      font-size: 23px;
+      z-index: 10;
+      margin: 0;
+    }
+
+    #miniPanel {
+      display: none;
+      position: fixed;
+      right: 15px;
+      bottom: 95px;
+      width: min(290px, calc(100vw - 30px));
+      background: #211032;
+      border: 1px solid #a855f7;
+      border-radius: 15px;
+      padding: 15px;
+      box-shadow: 0 0 25px #6b21a8;
+      z-index: 9;
+    }
+
+    #miniPanel.open { display: block; }
+
+    footer {
+      color: #806b96;
+      text-align: center;
+      font-size: 11px;
+      padding: 20px;
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <h1>✦ BS CONTROL</h1>
+  <div class="subtitle">NEON PURPLE • MOBILE EDITION</div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>🎯 AIM ASSISTANT</h2>
+    <div class="toggle">
+      <span>Conseils de ciblage</span>
+      <input id="aim" type="checkbox" checked>
+    </div>
+
+    <label for="sensitivity">Sensibilité : <span id="level">65</span>%</label>
+    <input id="sensitivity" type="range" min="0" max="100" value="65">
+  </section>
+
+  <section class="card">
+    <h2>🌀 DODGE ASSISTANT</h2>
+    <div class="toggle">
+      <span>Conseils d'esquive</span>
+      <input id="dodge" type="checkbox" checked>
+    </div>
+    <div class="toggle">
+      <span>Alertes de danger</span>
+      <input id="alerts" type="checkbox" checked>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>⚡ TRAINING ANALYSIS</h2>
+    <select id="situation">
+      <option>Adversaire proche</option>
+      <option>Adversaire à distance</option>
+      <option>Plusieurs adversaires</option>
+      <option>Faible santé</option>
+      <option>Zone dangereuse</option>
+      <option>Adversaire isolé</option>
+    </select>
+    <button id="analyze">ANALYSER</button>
+    <div class="result" id="result">
+      En attente d'une situation...
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>📊 GAME STATS</h2>
+    <div class="stats">
+      <div>
+        <div class="number" id="games">0</div>
+        <div class="label">PARTIES</div>
+      </div>
+      <div>
+        <div class="number" id="wins">0</div>
+        <div class="label">VICTOIRES</div>
+      </div>
+      <div>
+        <div class="number" id="dodges">0</div>
+        <div class="label">ESQUIVES</div>
+      </div>
+    </div>
+
+    <button id="addGame">+ PARTIE</button>
+    <button id="addWin">+ VICTOIRE</button>
+    <button id="addDodge">+ ESQUIVE</button>
+  </section>
+
+  <section class="card">
+    <h2>📲 INSTALLATION</h2>
+    <button id="install" hidden>INSTALLER BS CONTROL</button>
+    <p id="installInfo" class="subtitle">
+      Utilise le menu de ton navigateur pour installer l'application.
+    </p>
+  </section>
+</main>
+
+<button id="bubble" aria-label="Ouvrir le menu">✦</button>
+
+<div id="miniPanel">
+  <h2>BS CONTROL</h2>
+  <p>Ton assistant d'entraînement est prêt.</p>
+  <button id="closePanel">FERMER</button>
+</div>
+
+<footer>BS CONTROL • TRAINING ASSISTANT • V1.0</footer>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  let stats = JSON.parse(
+    localStorage.getItem("bsStats") ||
+    '{"games":0,"wins":0,"dodges":0}'
+  );
+
+  function saveStats() {
+    localStorage.setItem("bsStats", JSON.stringify(stats));
+    $("games").textContent = stats.games;
+    $("wins").textContent = stats.wins;
+    $("dodges").textContent = stats.dodges;
+  }
+
+  $("sensitivity").addEventListener("input", e => {
+    $("level").textContent = e.target.value;
+  });
+
+  $("analyze").addEventListener("click", () => {
+    const situation = $("situation").value;
+    const tips = {
+      "Adversaire proche":
+        "Surveille l'adversaire et conserve une distance de sécurité.",
+      "Adversaire à distance":
+        "Observe ses trajectoires et utilise les obstacles.",
+      "Plusieurs adversaires":
+        "Évite de rester encerclé et cherche une voie de repli.",
+      "Faible santé":
+        "Préserve ta santé et cherche un abri.",
+      "Zone dangereuse":
+        "Anticipe les limites de la zone.",
+      "Adversaire isolé":
+        "Évalue le risque avant de t'engager."
+    };
+
+    let result = tips[situation];
+
+    if (!$("aim").checked) {
+      result += "\nConseils de ciblage désactivés.";
+    }
+
+    if (!$("dodge").checked) {
+      result += "\nConseils d'esquive désactivés.";
+    }
+
+    if (!$("alerts").checked) {
+      result += "\nAlertes désactivées.";
+    }
+
+    $("result").textContent = result;
+  });
+
+  $("addGame").onclick = () => {
+    stats.games++;
+    saveStats();
+  };
+
+  $("addWin").onclick = () => {
+    stats.wins++;
+    saveStats();
+  };
+
+  $("addDodge").onclick = () => {
+    stats.dodges++;
+    saveStats();
+  };
+
+  $("bubble").onclick = () => {
+    $("miniPanel").classList.toggle("open");
+  };
+
+  $("closePanel").onclick = () => {
+    $("miniPanel").classList.remove("open");
+  };
+
+  let installPrompt;
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    $("install").hidden = false;
+  });
+
+  $("install").onclick = async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    $("install").hidden = true;
+  };
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.log("SW:", error));
+  }
+
+  saveStats();
+</script>
+</body>
+</html>
